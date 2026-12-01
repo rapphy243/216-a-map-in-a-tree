@@ -1,57 +1,59 @@
+template <typename T>
 class Node {
     private:
-        int value;
-        Node *left;
-        Node *right;
+        T value;
+        Node<T>* left;
+        Node<T>* right;
 
     public:
-        Node(int value) : value(value), left(nullptr), right(nullptr) {}
+        Node(T value) : value(value), left(nullptr), right(nullptr) {}
 
-        int getValue() const {
+        T getValue() const {
             return value;
         }
-        void setValue(int val) {
+        void setValue(T val) {
             value = val;
         }
-        Node* getLeft() const {
+        Node<T>* getLeft() const {
             return left;
         }
-        void setLeft(Node* l) {
+        void setLeft(Node<T>* l) {
             left = l;
         }
-        Node* getRight() const {
+        Node<T>* getRight() const {
             return right;
         }
-        void setRight(Node* r) {
+        void setRight(Node<T>* r) {
             right = r;
         }
 };
 
+template <typename T>
 class SplayTree {
     private:
-        Node* root;
+        Node<T>* root;
 
-        Node* rotateRight(Node* node) {
-            Node* left = node->getLeft();
+        Node<T>* rotateRight(Node<T>* node) {
+            Node<T>* left = node->getLeft();
             node->setLeft(left->getRight());
             left->setRight(node);
             return left;
         }
 
-        Node* rotateLeft(Node* node) {
-            Node* right = node->getRight();
+        Node<T>* rotateLeft(Node<T>* node) {
+            Node<T>* right = node->getRight();
             node->setRight(right->getLeft());
             right->setLeft(node);
             return right;
         }
 
-        Node* splay(Node* node, int value) {
+        Node<T>* splay(Node<T>* node, const T& value) {
             if (node == nullptr || node->getValue() == value) {
                 return node;
             }
 
             if (value < node->getValue()) {
-                Node* left = node->getLeft();
+                Node<T>* left = node->getLeft();
                 if (left == nullptr) {
                     return node;
                 }
@@ -72,7 +74,7 @@ class SplayTree {
                 return rotateRight(node);
             }
 
-            Node* right = node->getRight();
+            Node<T>* right = node->getRight();
             if (right == nullptr) {
                 return node;
             }
@@ -96,9 +98,9 @@ class SplayTree {
     public:
         SplayTree() : root(nullptr) {}
 
-        void insert(int value) {
+        void insert(const T& value) {
             if (root == nullptr) {
-                root = new Node(value);
+                root = new Node<T>(value);
                 return;
             }
 
@@ -107,7 +109,7 @@ class SplayTree {
                 return;
             }
 
-            Node* node = new Node(value);
+            Node<T>* node = new Node<T>(value);
             if (value < root->getValue()) {
                 node->setLeft(root->getLeft());
                 node->setRight(root);
@@ -120,22 +122,22 @@ class SplayTree {
             root = node;
         }
 
-        bool contains(int value) {
+        bool contains(const T& value) {
             root = splay(root, value);
             return root != nullptr && root->getValue() == value;
         }
 
-        bool remove(int value) {
+        bool remove(const T& value) {
             if (root == nullptr) {
                 return false;
             }
 
             root = splay(root, value);
-            if (root->getValue() != value) {
+            if (!(root->getValue() == value)) {
                 return false;
             }
 
-            Node* right = root->getRight();
+            Node<T>* right = root->getRight();
             if (root->getLeft() == nullptr) {
                 root = right;
             } else {
