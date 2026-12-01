@@ -27,85 +27,121 @@ class Node {
         }
 };
 
-class BinarySearchTree {
+class SplayTree {
     private:
         Node* root;
 
-        Node* insert(Node* node, int value) {
-            if (node == nullptr) {
-                return new Node(value);
-            }
-
-            if (value < node->getValue()) {
-                node->setLeft(insert(node->getLeft(), value));
-            } else if (value > node->getValue()) {
-                node->setRight(insert(node->getRight(), value));
-            }
-            return node;
+        Node* rotateRight(Node* node) {
+            Node* left = node->getLeft();
+            node->setLeft(left->getRight());
+            left->setRight(node);
+            return left;
         }
 
-        bool contains(const Node* node, int value) const {
-            if (node == nullptr) {
-                return false;
-            }
-
-            if (value == node->getValue()) {
-                return true;
-            }
-            if (value < node->getValue()) {
-                return contains(node->getLeft(), value);
-            }
-            return contains(node->getRight(), value);
+        Node* rotateLeft(Node* node) {
+            Node* right = node->getRight();
+            node->setRight(right->getLeft());
+            right->setLeft(node);
+            return right;
         }
 
-        Node* remove(Node* node, int value, bool& removed) {
-            if (node == nullptr) {
-                return nullptr;
-            }
-
-            if (value < node->getValue()) {
-                node->setLeft(remove(node->getLeft(), value, removed));
-                return node;
-            }
-            if (value > node->getValue()) {
-                node->setRight(remove(node->getRight(), value, removed));
+        Node* splay(Node* node, int value) {
+            if (node == nullptr || node->getValue() == value) {
                 return node;
             }
 
-            removed = true;
-            if (node->getLeft() == nullptr || node->getRight() == nullptr) {
-                Node* child;
-                if (node->getLeft() == nullptr) {
-                    child = node->getRight();
-                } else {
-                    child = node->getLeft();
+            if (value < node->getValue()) {
+                Node* left = node->getLeft();
+                if (left == nullptr) {
+                    return node;
                 }
-                return child;
+
+                if (value < left->getValue()) {
+                    left->setLeft(splay(left->getLeft(), value));
+                    node = rotateRight(node);
+                } else if (value > left->getValue()) {
+                    left->setRight(splay(left->getRight(), value));
+                    if (left->getRight() != nullptr) {
+                        node->setLeft(rotateLeft(left));
+                    }
+                }
+
+                if (node->getLeft() == nullptr) {
+                    return node;
+                }
+                return rotateRight(node);
             }
 
-            Node* next = node->getRight();
-            while (next->getLeft() != nullptr) {
-                next = next->getLeft();
+            Node* right = node->getRight();
+            if (right == nullptr) {
+                return node;
             }
-            node->setValue(next->getValue());
-            node->setRight(remove(node->getRight(), next->getValue(), removed));
-            return node;
+
+            if (value > right->getValue()) {
+                right->setRight(splay(right->getRight(), value));
+                node = rotateLeft(node);
+            } else if (value < right->getValue()) {
+                right->setLeft(splay(right->getLeft(), value));
+                if (right->getLeft() != nullptr) {
+                    node->setRight(rotateRight(right));
+                }
+            }
+
+            if (node->getRight() == nullptr) {
+                return node;
+            }
+            return rotateLeft(node);
         }
 
     public:
-        BinarySearchTree() : root(nullptr) {}
+        SplayTree() : root(nullptr) {}
 
         void insert(int value) {
-            root = insert(root, value);
+            if (root == nullptr) {
+                root = new Node(value);
+                return;
+            }
+
+            root = splay(root, value);
+            if (root->getValue() == value) {
+                return;
+            }
+
+            Node* node = new Node(value);
+            if (value < root->getValue()) {
+                node->setLeft(root->getLeft());
+                node->setRight(root);
+                root->setLeft(nullptr);
+            } else {
+                node->setRight(root->getRight());
+                node->setLeft(root);
+                root->setRight(nullptr);
+            }
+            root = node;
         }
 
-        bool contains(int value) const {
-            return contains(root, value);
+        bool contains(int value) {
+            root = splay(root, value);
+            return root != nullptr && root->getValue() == value;
         }
 
         bool remove(int value) {
-            bool removed = false;
-            root = remove(root, value, removed);
-            return removed;
+            if (root == nullptr) {
+                return false;
+            }
+
+            root = splay(root, value);
+            if (root->getValue() != value) {
+                return false;
+            }
+
+            Node* right = root->getRight();
+            if (root->getLeft() == nullptr) {
+                root = right;
+            } else {
+                root = splay(root->getLeft(), value);
+                root->setRight(right);
+            }
+            return true;
         }
 };
