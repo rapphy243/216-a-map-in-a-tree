@@ -8,7 +8,10 @@ class Node {
     public:
         Node(T value) : value(value), left(nullptr), right(nullptr) {}
 
-        T getValue() const {
+        T& getValue() {
+            return value;
+        }
+        const T& getValue() const {
             return value;
         }
         void setValue(T val) {
@@ -125,6 +128,14 @@ class SplayTree {
         bool contains(const T& value) {
             root = splay(root, value);
             return root != nullptr && root->getValue() == value;
+        }
+
+        T* find(const T& value) {
+            root = splay(root, value);
+            if (root == nullptr || !(root->getValue() == value)) {
+                return nullptr;
+            }
+            return &root->getValue();
         }
 
         bool remove(const T& value) {
