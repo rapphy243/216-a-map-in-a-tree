@@ -22,7 +22,7 @@ class TreeMap {
             }
             return pair->getValue();
         }
-
+        
         bool remove(std::string key) {
             return tree.remove(Pair(key, ""));
         }
